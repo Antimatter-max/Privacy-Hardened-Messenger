@@ -1,0 +1,24 @@
+{
+  "_readme": [
+    "Where each decryption parameter lives in WhatsApp Web's browser storage.",
+    "Every TODO must be filled from Kim et al. (2025), FSI:DI 52:301861, Sec. on the Web client,",
+    "AND confirmed on our own lab copy with:  python -m part1_forensics.extract_web inventory --case cases/case01",
+    "WhatsApp changes these names between versions: record the WhatsApp Web version you tested.",
+    "Do not guess values: a wrong field just gives 'padding error' on every message."
+  ],
+  "whatsapp_web_version": "TODO",
+  "kdf": {"hash": "sha256", "key_length": 16},
+  "params": {
+    "ikm":  {"from": "idb", "db": "TODO", "store": "TODO", "field": "TODO", "encoding": "raw", "scope": "global"},
+    "info": {"from": "const", "value_hex": "TODO"},
+    "salt": {"from": "missing", "_note": "Kim et al.: not in local storage; recover via handshake (RQ2) and pass --salt-hex"}
+  },
+  "messages": {
+    "db": "TODO",
+    "store": "TODO",
+    "iv_field": "TODO",
+    "ct_field": "TODO",
+    "encoding": "raw",
+    "meta_fields": {"id": "TODO", "chat": "TODO", "from": "TODO", "timestamp": "TODO"}
+  }
+}

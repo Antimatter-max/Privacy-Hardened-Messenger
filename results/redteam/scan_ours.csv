@@ -1,0 +1,4 @@
+target,artifact,location,protection,recovered,notes
+Our messenger (plain),encrypted client state (plain-wrapped DEK),victim.json,none (DEK stored in file),True,DEK readable in file
+Our messenger (dpapi),encrypted client state (dpapi-wrapped DEK),victim.json,DPAPI (user),True,DEK unwrapped as current user (32 bytes) -> state decryptable
+Our messenger (tpm),encrypted client state (tpm-wrapped DEK),victim.json,TPM (non-exportable RSA-2048 OAEP key),False,key 'messenger-redteam-4ffb3f5f' never leaves the TPM; offline unwrap infeasible

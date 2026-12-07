@@ -1,0 +1,217 @@
+/*
+ * PQXDH-style handshake of our messenger (messenger/crypto/pqxdh.py).
+ *
+ *   k = h(<DH(IKa,SPKb), DH(EKa,IKb), DH(EKa,SPKb) [, DH(EKa,OPKb)], ss>)
+ *   ct = encap(ss, PQPKb)
+ *
+ * Identity public keys are distributed authentically (!Pk), modelling
+ * safety-number verification. The network AND the server are the
+ * adversary: every bundle reaches the initiator through In().
+ *
+ * Run (Tamarin >= 1.10, Maude >= 3.4):
+ *   tamarin-prover --prove formal/pqxdh.spthy
+ *   tamarin-prover --prove -D=UNSIGNED_OPK formal/pqxdh.spthy   # X3DH-style unsigned OPKs
+ *
+ * Expected results:
+ *   executable_opk, executable_noopk        verified (exists-trace)
+ *   secrecy_initiator                       verified
+ *   responder_implicit_auth                 verified
+ *   pq_harvest_now_decrypt_later            verified
+ *   fs_with_opk                             verified;  FALSIFIED with -D=UNSIGNED_OPK
+ *                                           (server substitutes an OPK it knows)
+ *   fs_without_opk                          FALSIFIED (expected: why the PFS warning exists)
+ *   degraded_sessions_flagged               verified
+ *
+ * Simplifications (state them in the report): one PQ prekey type (the
+ * long-lived last-resort key, i.e. the worst case); reveal rules are per
+ * agent, not per session; no key confirmation / ratchet; Ed25519 and X25519
+ * are perfect (symbolic model).
+ */
+theory PQXDH_Hardened
+begin
+
+builtins: diffie-hellman, signing, hashing
+functions: kempk/1, encap/2, decap/2
+equations: decap(sk, encap(m, kempk(sk))) = m
+
+restriction Equality:
+  "All x y #i. Eq(x, y) @ i ==> x = y"
+
+restriction OneIdentityPerAgent:
+  "All A #i #j. Register(A) @ i & Register(A) @ j ==> #i = #j"
+
+/* ---------------- key generation / publication ---------------- */
+
+rule Register:
+    [ Fr(~ik), Fr(~isk) ]
+  --[ Register($A) ]->
+    [ !Ltk($A, ~ik, ~isk), !Pk($A, 'g'^~ik, pk(~isk)), Out(<$A, 'g'^~ik, pk(~isk)>) ]
+
+rule Publish_SPK:
+    [ !Ltk($B, ik, isk), Fr(~spk) ]
+  -->
+    [ !SPK($B, ~spk), Out(<'g'^~spk, sign(<'SPK', 'g'^~spk>, isk)>) ]
+
+rule Publish_PQ_LastResort:
+    [ !Ltk($B, ik, isk), Fr(~pq) ]
+  -->
+    [ !PQ($B, ~pq), Out(<kempk(~pq), sign(<'PQPK', kempk(~pq)>, isk)>) ]
+
+#ifdef UNSIGNED_OPK
+rule Publish_OPK:
+    [ !Ltk($B, ik, isk), Fr(~opk) ]
+  -->
+    [ OPK($B, ~opk), Out(<'g'^~opk, 'nosig'>) ]
+#else
+rule Publish_OPK:
+    [ !Ltk($B, ik, isk), Fr(~opk) ]
+  -->
+    [ OPK($B, ~opk), Out(<'g'^~opk, sign(<'OPK', 'g'^~opk>, isk)>) ]
+#endif
+
+/* ---------------- initiator (Alice) ---------------- */
+
+#ifdef UNSIGNED_OPK
+rule Init_OPK:
+    let dh1 = SPKb^~ia
+        dh2 = IKb^~ek
+        dh3 = SPKb^~ek
+        dh4 = OPKb^~ek
+        k   = h(<'PQXDH', dh1, dh2, dh3, dh4, ~ss>)
+    in
+    [ !Ltk($A, ~ia, isa), !Pk($B, IKb, pkB), Fr(~ek), Fr(~ss),
+      In(<SPKb, sigS, PQb, sigP, OPKb, sigO>) ]
+  --[ Eq(verify(sigS, <'SPK', SPKb>, pkB), true),
+      Eq(verify(sigP, <'PQPK', PQb>, pkB), true),
+      SessionI($A, $B, k, 'opk') ]->
+    [ Out(<$A, 'g'^~ek, encap(~ss, PQb), OPKb, SPKb>), !Eph($A, ~ek) ]
+#else
+rule Init_OPK:
+    let dh1 = SPKb^~ia
+        dh2 = IKb^~ek
+        dh3 = SPKb^~ek
+        dh4 = OPKb^~ek
+        k   = h(<'PQXDH', dh1, dh2, dh3, dh4, ~ss>)
+    in
+    [ !Ltk($A, ~ia, isa), !Pk($B, IKb, pkB), Fr(~ek), Fr(~ss),
+      In(<SPKb, sigS, PQb, sigP, OPKb, sigO>) ]
+  --[ Eq(verify(sigS, <'SPK', SPKb>, pkB), true),
+      Eq(verify(sigP, <'PQPK', PQb>, pkB), true),
+      Eq(verify(sigO, <'OPK', OPKb>, pkB), true),
+      SessionI($A, $B, k, 'opk') ]->
+    [ Out(<$A, 'g'^~ek, encap(~ss, PQb), OPKb, SPKb>), !Eph($A, ~ek) ]
+#endif
+
+rule Init_NoOPK:
+    let dh1 = SPKb^~ia
+        dh2 = IKb^~ek
+        dh3 = SPKb^~ek
+        k   = h(<'PQXDH', dh1, dh2, dh3, ~ss>)
+    in
+    [ !Ltk($A, ~ia, isa), !Pk($B, IKb, pkB), Fr(~ek), Fr(~ss),
+      In(<SPKb, sigS, PQb, sigP>) ]
+  --[ Eq(verify(sigS, <'SPK', SPKb>, pkB), true),
+      Eq(verify(sigP, <'PQPK', PQb>, pkB), true),
+      SessionI($A, $B, k, 'noopk'), Degraded($A, $B) ]->
+    [ Out(<$A, 'g'^~ek, encap(~ss, PQb), 'noopk', SPKb>), !Eph($A, ~ek) ]
+
+/* ---------------- responder (Bob) ---------------- */
+
+rule Resp_OPK:
+    let ss  = decap(~pq, ct)
+        dh1 = IKa^~spk
+        dh2 = EKa^~ib
+        dh3 = EKa^~spk
+        dh4 = EKa^~opk
+        k   = h(<'PQXDH', dh1, dh2, dh3, dh4, ss>)
+    in
+    [ !Ltk($B, ~ib, isb), !Pk($A, IKa, pkA), !SPK($B, ~spk), !PQ($B, ~pq),
+      OPK($B, ~opk),                          // linear: consumed = deleted after use
+      In(<$A, EKa, ct, 'g'^~opk, 'g'^~spk>) ]
+  --[ SessionR($B, $A, k, 'opk') ]->
+    [ ]
+
+rule Resp_NoOPK:
+    let ss  = decap(~pq, ct)
+        dh1 = IKa^~spk
+        dh2 = EKa^~ib
+        dh3 = EKa^~spk
+        k   = h(<'PQXDH', dh1, dh2, dh3, ss>)
+    in
+    [ !Ltk($B, ~ib, isb), !Pk($A, IKa, pkA), !SPK($B, ~spk), !PQ($B, ~pq),
+      In(<$A, EKa, ct, 'noopk', 'g'^~spk>) ]
+  --[ SessionR($B, $A, k, 'noopk') ]->
+    [ ]
+
+/* ---------------- compromise ---------------- */
+// Revealing everything a device stores. One-time prekeys can only be revealed
+// while unused (Resp_OPK consumes them); ephemerals model a broken RNG or a
+// quantum adversary solving DH.
+
+rule Reveal_Ltk:     [ !Ltk(A, ik, isk) ] --[ RevLtk(A) ]-> [ Out(<ik, isk>) ]
+rule Reveal_SPK:     [ !SPK(B, spk) ]     --[ RevSPK(B) ]-> [ Out(spk) ]
+rule Reveal_PQ:      [ !PQ(B, pq) ]       --[ RevPQ(B) ]->  [ Out(pq) ]
+rule Reveal_OPK:     [ OPK(B, opk) ]      --[ RevOPK(B) ]-> [ Out(opk) ]
+rule Reveal_Eph:     [ !Eph(A, ek) ]      --[ RevEph(A) ]-> [ Out(ek) ]
+
+/* ---------------- lemmas ---------------- */
+
+lemma executable_opk:
+  exists-trace
+  "Ex A B k #i #j. SessionI(A, B, k, 'opk') @ i & SessionR(B, A, k, 'opk') @ j
+     & not (Ex X #r. RevLtk(X) @ r)"
+
+lemma executable_noopk:
+  exists-trace
+  "Ex A B k #i #j. SessionI(A, B, k, 'noopk') @ i & SessionR(B, A, k, 'noopk') @ j
+     & not (Ex X #r. RevLtk(X) @ r)"
+
+// Key secrecy with no compromise of Bob or of Alice's ephemeral.
+// (Alice's own long-term key may be revealed.)
+lemma secrecy_initiator:
+  "All A B k t #i. SessionI(A, B, k, t) @ i
+     & not (Ex #r. RevLtk(B) @ r)
+     & not (Ex #r. RevSPK(B) @ r)
+     & not (Ex #r. RevEph(A) @ r)
+   ==> not (Ex #j. K(k) @ j)"
+
+// Bob's key is unknown to the adversary unless it holds Alice's identity
+// key or Bob's signed prekey (implicit authentication of the initiator;
+// there is no key confirmation in the handshake itself).
+lemma responder_implicit_auth:
+  "All A B k t #i. SessionR(B, A, k, t) @ i
+     & not (Ex #r. RevLtk(A) @ r)
+     & not (Ex #r. RevSPK(B) @ r)
+   ==> not (Ex #j. K(k) @ j)"
+
+// Harvest-now-decrypt-later: after the session, ALL classical secrets
+// (identity, signed prekey, one-time prekeys, ephemeral) fall; only the
+// ML-KEM key stays secret. Bob must not be impersonated before the session.
+lemma pq_harvest_now_decrypt_later:
+  "All A B k t #i. SessionI(A, B, k, t) @ i
+     & not (Ex #r. RevLtk(B) @ r & r < i)
+     & not (Ex #r. RevPQ(B) @ r)
+   ==> not (Ex #j. K(k) @ j)"
+
+// Forward secrecy for sessions WITH a one-time prekey: after the session
+// the whole device of Bob (identity, SPK, PQ key) and Alice's identity are
+// compromised; only deleted secrets (Alice's ephemeral, used OPKs) survive.
+lemma fs_with_opk:
+  "All A B k #i. SessionI(A, B, k, 'opk') @ i
+     & not (Ex #r. RevLtk(B) @ r & r < i)
+     & not (Ex #r. RevEph(A) @ r)
+     & not (Ex #r. RevOPK(B) @ r)
+   ==> not (Ex #j. K(k) @ j)"
+
+// Same property WITHOUT a one-time prekey: expected to be FALSIFIED.
+// This is the degradation Prekey Pogo forces; it is why the client warns.
+lemma fs_without_opk:
+  "All A B k #i. SessionI(A, B, k, 'noopk') @ i
+     & not (Ex #r. RevLtk(B) @ r & r < i)
+     & not (Ex #r. RevEph(A) @ r)
+   ==> not (Ex #j. K(k) @ j)"
+
+lemma degraded_sessions_flagged:
+  "All A B k #i. SessionI(A, B, k, 'noopk') @ i ==> Ex #j. Degraded(A, B) @ j"
+
+end

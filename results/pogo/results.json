@@ -1,0 +1,98 @@
+{
+  "depletion": [
+    {
+      "limited": false,
+      "attackers": 1,
+      "requests": 150,
+      "served": 150,
+      "refused_429": 0,
+      "opks_taken": 100,
+      "victim_opks_left": 0,
+      "legit_user_connected": true,
+      "legit_session_degraded": true
+    },
+    {
+      "limited": false,
+      "attackers": 10,
+      "requests": 1500,
+      "served": 1500,
+      "refused_429": 0,
+      "opks_taken": 100,
+      "victim_opks_left": 0,
+      "legit_user_connected": true,
+      "legit_session_degraded": true
+    },
+    {
+      "limited": true,
+      "attackers": 1,
+      "requests": 150,
+      "served": 20,
+      "refused_429": 130,
+      "opks_taken": 20,
+      "victim_opks_left": 79,
+      "legit_user_connected": true,
+      "legit_session_degraded": false
+    },
+    {
+      "limited": true,
+      "attackers": 10,
+      "requests": 1500,
+      "served": 200,
+      "refused_429": 1300,
+      "opks_taken": 30,
+      "victim_opks_left": 70,
+      "legit_user_connected": true,
+      "legit_session_degraded": true
+    }
+  ],
+  "online_leak": [
+    {
+      "limited": false,
+      "probes": 95,
+      "actual_online_probes": 16,
+      "predicted_online_probes": 16,
+      "true_pos": 16,
+      "false_pos": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "base_rate": 0.168,
+      "lift": 5.94,
+      "attacker_requests": 1796
+    },
+    {
+      "limited": true,
+      "probes": 95,
+      "actual_online_probes": 16,
+      "predicted_online_probes": 47,
+      "true_pos": 8,
+      "false_pos": 39,
+      "precision": 0.17,
+      "recall": 0.5,
+      "base_rate": 0.168,
+      "lift": 1.01,
+      "attacker_requests": 173
+    }
+  ],
+  "fingerprint": [
+    {
+      "scheme": "sequential (WhatsApp-like)",
+      "observed": 30,
+      "rank_correlation_with_age": 1.0,
+      "estimated_keys_generated": 730.0,
+      "true_keys_generated": 730
+    },
+    {
+      "scheme": "hashed (ours)",
+      "observed": 30,
+      "rank_correlation_with_age": -0.089,
+      "estimated_keys_generated": null,
+      "true_keys_generated": 730
+    }
+  ],
+  "limiter_config": {
+    "requester_capacity": 20,
+    "requester_per_hour": 20,
+    "target_opk_capacity": 30,
+    "target_opk_per_hour": 2
+  }
+}

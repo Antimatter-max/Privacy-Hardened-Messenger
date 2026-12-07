@@ -1,0 +1,26 @@
+[
+  {
+    "target": "Our messenger (plain)",
+    "artifact": "encrypted client state (plain-wrapped DEK)",
+    "location": "victim.json",
+    "protection": "none (DEK stored in file)",
+    "recovered": true,
+    "notes": "DEK readable in file"
+  },
+  {
+    "target": "Our messenger (dpapi)",
+    "artifact": "encrypted client state (dpapi-wrapped DEK)",
+    "location": "victim.json",
+    "protection": "DPAPI (user)",
+    "recovered": true,
+    "notes": "DEK unwrapped as current user (32 bytes) -> state decryptable"
+  },
+  {
+    "target": "Our messenger (tpm)",
+    "artifact": "encrypted client state (tpm-wrapped DEK)",
+    "location": "victim.json",
+    "protection": "TPM (non-exportable RSA-2048 OAEP key)",
+    "recovered": false,
+    "notes": "key 'messenger-redteam-4ffb3f5f' never leaves the TPM; offline unwrap infeasible"
+  }
+]

@@ -1,0 +1,176 @@
+[
+  {
+    "backend": "plain",
+    "image_hash_ok": true,
+    "scan": [
+      {
+        "target": "Our messenger (plain)",
+        "artifact": "encrypted client state (plain-wrapped DEK)",
+        "location": "victim.json",
+        "protection": "none (DEK stored in file)",
+        "recovered": true,
+        "notes": "DEK readable in file"
+      }
+    ],
+    "recovery": [
+      {
+        "file": "victim.json",
+        "backend": "plain",
+        "adversary": "offline",
+        "dek_recovered": true,
+        "state_decrypted": true,
+        "identity_key_recovered": true,
+        "sessions_recovered": 1,
+        "note": "DEK stored in the file",
+        "evidence": "executed",
+        "captured_plaintexts": [
+          "after image: secret A",
+          "after image: secret B"
+        ]
+      },
+      {
+        "file": "victim.json",
+        "backend": "plain",
+        "adversary": "user",
+        "dek_recovered": true,
+        "state_decrypted": true,
+        "identity_key_recovered": true,
+        "sessions_recovered": 1,
+        "note": "DEK stored in the file",
+        "evidence": "executed",
+        "captured_plaintexts": [
+          "after image: secret A",
+          "after image: secret B"
+        ]
+      },
+      {
+        "file": "victim.json",
+        "backend": "plain",
+        "adversary": "live",
+        "dek_recovered": true,
+        "state_decrypted": true,
+        "identity_key_recovered": true,
+        "sessions_recovered": 1,
+        "note": "DEK stored in the file",
+        "evidence": "executed",
+        "captured_plaintexts": [
+          "after image: secret A",
+          "after image: secret B"
+        ]
+      }
+    ]
+  },
+  {
+    "backend": "dpapi",
+    "image_hash_ok": true,
+    "scan": [
+      {
+        "target": "Our messenger (dpapi)",
+        "artifact": "encrypted client state (dpapi-wrapped DEK)",
+        "location": "victim.json",
+        "protection": "DPAPI (user)",
+        "recovered": true,
+        "notes": "DEK unwrapped as current user (32 bytes) -> state decryptable"
+      }
+    ],
+    "recovery": [
+      {
+        "file": "victim.json",
+        "backend": "dpapi",
+        "adversary": "offline",
+        "dek_recovered": false,
+        "state_decrypted": false,
+        "identity_key_recovered": false,
+        "sessions_recovered": 0,
+        "note": "DPAPI blob needs the user's master key (password); not available offline",
+        "evidence": "by design (needs a 2nd machine to test)",
+        "captured_plaintexts": []
+      },
+      {
+        "file": "victim.json",
+        "backend": "dpapi",
+        "adversary": "user",
+        "dek_recovered": true,
+        "state_decrypted": true,
+        "identity_key_recovered": true,
+        "sessions_recovered": 1,
+        "note": "DPAPI unprotected as the user",
+        "evidence": "executed",
+        "captured_plaintexts": [
+          "after image: secret A",
+          "after image: secret B"
+        ]
+      },
+      {
+        "file": "victim.json",
+        "backend": "dpapi",
+        "adversary": "live",
+        "dek_recovered": true,
+        "state_decrypted": true,
+        "identity_key_recovered": true,
+        "sessions_recovered": 1,
+        "note": "DPAPI unprotected as the user",
+        "evidence": "executed",
+        "captured_plaintexts": [
+          "after image: secret A",
+          "after image: secret B"
+        ]
+      }
+    ]
+  },
+  {
+    "backend": "tpm",
+    "image_hash_ok": true,
+    "scan": [
+      {
+        "target": "Our messenger (tpm)",
+        "artifact": "encrypted client state (tpm-wrapped DEK)",
+        "location": "victim.json",
+        "protection": "TPM (non-exportable RSA-2048 OAEP key)",
+        "recovered": false,
+        "notes": "key 'messenger-redteam-4ffb3f5f' never leaves the TPM; offline unwrap infeasible"
+      }
+    ],
+    "recovery": [
+      {
+        "file": "victim.json",
+        "backend": "tpm",
+        "adversary": "offline",
+        "dek_recovered": false,
+        "state_decrypted": false,
+        "identity_key_recovered": false,
+        "sessions_recovered": 0,
+        "note": "DEK wrapped by non-exportable TPM key 'messenger-redteam-4ffb3f5f'; the file alone is useless",
+        "evidence": "by design (TPM key cannot be exported)",
+        "captured_plaintexts": []
+      },
+      {
+        "file": "victim.json",
+        "backend": "tpm",
+        "adversary": "user",
+        "dek_recovered": false,
+        "state_decrypted": false,
+        "identity_key_recovered": false,
+        "sessions_recovered": 0,
+        "note": "DEK wrapped by non-exportable TPM key 'messenger-redteam-4ffb3f5f'; the file alone is useless",
+        "evidence": "by design (TPM key cannot be exported)",
+        "captured_plaintexts": []
+      },
+      {
+        "file": "victim.json",
+        "backend": "tpm",
+        "adversary": "live",
+        "dek_recovered": true,
+        "state_decrypted": true,
+        "identity_key_recovered": true,
+        "sessions_recovered": 1,
+        "note": "TPM unwrapped by a process of the user (live)",
+        "evidence": "executed",
+        "captured_plaintexts": [
+          "after image: secret A",
+          "after image: secret B"
+        ]
+      }
+    ]
+  }
+]

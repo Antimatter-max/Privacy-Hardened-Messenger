@@ -1,0 +1,178 @@
+{
+  "env": "Intel64 Family 6 Model 158 Stepping 9, GenuineIntel | Windows-11-10.0.22621-SP0 | Python 3.13.5",
+  "crypto": {
+    "x25519_dh": {
+      "median_ms": 0.0583,
+      "p95_ms": 0.0996,
+      "n": 300
+    },
+    "ed25519_verify": {
+      "median_ms": 0.3968,
+      "p95_ms": 0.672,
+      "n": 300
+    },
+    "mlkem768_keygen": {
+      "median_ms": 0.4686,
+      "p95_ms": 1.4791,
+      "n": 300
+    },
+    "mlkem768_encap": {
+      "median_ms": 0.1823,
+      "p95_ms": 0.2786,
+      "n": 300
+    },
+    "mlkem768_decap": {
+      "median_ms": 0.1657,
+      "p95_ms": 0.1839,
+      "n": 300
+    },
+    "x3dh_initiate_classic": {
+      "median_ms": 0.4514,
+      "p95_ms": 0.7484,
+      "n": 300
+    },
+    "pqxdh_initiate": {
+      "median_ms": 0.9733,
+      "p95_ms": 1.6789,
+      "n": 300
+    },
+    "pqxdh_respond": {
+      "median_ms": 0.3027,
+      "p95_ms": 0.5364,
+      "n": 300
+    },
+    "ratchet_encrypt_100B": {
+      "median_ms": 0.0874,
+      "p95_ms": 0.2499,
+      "n": 300
+    },
+    "ratchet_round_trip_with_dh_steps": {
+      "median_ms": 1.0038,
+      "p95_ms": 2.028,
+      "n": 300
+    }
+  },
+  "sizes": {
+    "bundle_classic_x3dh_B": 208,
+    "bundle_ours_with_opk_B": 1529,
+    "bundle_ours_no_opk_B": 1433,
+    "initial_header_classic_B": 121,
+    "initial_header_ours_B": 1209,
+    "initial_message_ours_empty_text_B": 1265,
+    "per_message_overhead_B": 56,
+    "refill_upload_json_B": 100073,
+    "server_storage_per_device_B": 73408,
+    "client_state_json_B (100 OPK, 50 PQ OPK, 10 sessions)": 106475
+  },
+  "limiter": {
+    "limiter_check": {
+      "median_ms": 0.0055,
+      "p95_ms": 0.0083,
+      "n": 300
+    },
+    "bundle_fetch_http_limiter_off": {
+      "median_ms": 10.3009,
+      "p95_ms": 14.9797,
+      "n": 300
+    },
+    "bundle_fetch_http_limiter_on": {
+      "median_ms": 10.0597,
+      "p95_ms": 18.0587,
+      "n": 300
+    }
+  },
+  "keystore": {
+    "state_payload_B": 101567,
+    "seal_state_aesgcm": {
+      "median_ms": 1.4077,
+      "p95_ms": 2.4678,
+      "n": 100
+    },
+    "open_state_dpapi (unwrap DEK + decrypt)": {
+      "median_ms": 1.7463,
+      "p95_ms": 2.7865,
+      "n": 100
+    },
+    "wrap_dek_dpapi": {
+      "median_ms": 0.4522,
+      "p95_ms": 0.7554,
+      "n": 100
+    },
+    "open_state_tpm (unwrap DEK + decrypt)": {
+      "median_ms": 822.8374,
+      "p95_ms": 867.601,
+      "n": 20
+    },
+    "wrap_dek_tpm": {
+      "median_ms": 8.2045,
+      "p95_ms": 8.7195,
+      "n": 20
+    }
+  },
+  "sweep": {
+    "rates": [
+      1,
+      2,
+      5,
+      10,
+      30
+    ],
+    "loads": [
+      10,
+      50,
+      200
+    ],
+    "rows": [
+      {
+        "target_opk_per_hour": 1,
+        "online_leak_lift": 1.03,
+        "online_leak_recall": 0.25,
+        "online_leak_lift_daily": 1.02,
+        "online_leak_recall_daily": 0.25,
+        "legit_degraded_10_per_day": 0.0,
+        "legit_degraded_50_per_day": 0.0,
+        "legit_degraded_200_per_day": 0.735
+      },
+      {
+        "target_opk_per_hour": 2,
+        "online_leak_lift": 1.01,
+        "online_leak_recall": 0.5,
+        "online_leak_lift_daily": 1.01,
+        "online_leak_recall_daily": 0.5,
+        "legit_degraded_10_per_day": 0.0,
+        "legit_degraded_50_per_day": 0.0,
+        "legit_degraded_200_per_day": 0.615
+      },
+      {
+        "target_opk_per_hour": 5,
+        "online_leak_lift": 1.0,
+        "online_leak_recall": 1.0,
+        "online_leak_lift_daily": 1.29,
+        "online_leak_recall_daily": 1.0,
+        "legit_degraded_10_per_day": 0.0,
+        "legit_degraded_50_per_day": 0.0,
+        "legit_degraded_200_per_day": 0.255
+      },
+      {
+        "target_opk_per_hour": 10,
+        "online_leak_lift": 1.03,
+        "online_leak_recall": 1.0,
+        "online_leak_lift_daily": 2.62,
+        "online_leak_recall_daily": 1.0,
+        "legit_degraded_10_per_day": 0.0,
+        "legit_degraded_50_per_day": 0.0,
+        "legit_degraded_200_per_day": 0.0
+      },
+      {
+        "target_opk_per_hour": 30,
+        "online_leak_lift": 1.98,
+        "online_leak_recall": 1.0,
+        "online_leak_lift_daily": 5.97,
+        "online_leak_recall_daily": 1.0,
+        "legit_degraded_10_per_day": 0.0,
+        "legit_degraded_50_per_day": 0.0,
+        "legit_degraded_200_per_day": 0.0
+      }
+    ]
+  }
+}

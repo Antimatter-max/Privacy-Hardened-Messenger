@@ -1,0 +1,75 @@
+(* ProVerif cross-check: harvest-now-decrypt-later.
+   Phase 1 models a future quantum computer: every Diffie-Hellman secret
+   (identity, signed prekey, one-time prekey, Alice's ephemerals) and the
+   signature keys leak. Only the ML-KEM-768 secret key stays secret.
+
+   Run:  proverif formal/pqxdh_hndl.pv
+   Expected:
+     not attacker(m_opk)   phase 1  -> true
+     not attacker(m_noopk) phase 1  -> true   (ML-KEM protects both)
+*)
+free c: channel.
+
+type G.
+type exponent.
+const g: G [data].
+fun exp(G, exponent): G.
+equation forall x: exponent, y: exponent; exp(exp(g, x), y) = exp(exp(g, y), x).
+
+type sskey.
+type spkey.
+fun spk_of(sskey): spkey.
+fun sign(bitstring, sskey): bitstring.
+reduc forall m: bitstring, k: sskey; checksign(sign(m, k), spk_of(k)) = m.
+
+type kemsk.
+type kempub.
+fun kempk(kemsk): kempub.
+fun encap(bitstring, kempub): bitstring.
+reduc forall ss: bitstring, sk: kemsk; decap(encap(ss, kempk(sk)), sk) = ss.
+
+fun senc(bitstring, bitstring): bitstring.
+reduc forall m: bitstring, k: bitstring; sdec(senc(m, k), k) = m.
+
+fun kdf4(G, G, G, G, bitstring): bitstring.
+fun kdf3(G, G, G, bitstring): bitstring.
+
+fun spk_msg(G): bitstring [data].
+fun pq_msg(kempub): bitstring [data].
+fun opk_msg(G): bitstring [data].
+
+free m_opk, m_noopk: bitstring [private].
+query attacker(m_opk) phase 1.
+query attacker(m_noopk) phase 1.
+
+let AliceOPK(ia: exponent, pkB: spkey, IKb: G, msg: bitstring) =
+  in(c, (SPKb: G, sigS: bitstring, PQb: kempub, sigP: bitstring, OPKb: G, sigO: bitstring));
+  if checksign(sigS, pkB) = spk_msg(SPKb) then
+  if checksign(sigP, pkB) = pq_msg(PQb) then
+  if checksign(sigO, pkB) = opk_msg(OPKb) then
+  new ek: exponent; new ss: bitstring;
+  let k = kdf4(exp(SPKb, ia), exp(IKb, ek), exp(SPKb, ek), exp(OPKb, ek), ss) in
+  out(c, (exp(g, ek), encap(ss, PQb), senc(msg, k)));
+  phase 1; out(c, ek).
+
+let AliceNoOPK(ia: exponent, pkB: spkey, IKb: G, msg: bitstring) =
+  in(c, (SPKb: G, sigS: bitstring, PQb: kempub, sigP: bitstring));
+  if checksign(sigS, pkB) = spk_msg(SPKb) then
+  if checksign(sigP, pkB) = pq_msg(PQb) then
+  new ek: exponent; new ss: bitstring;
+  let k = kdf3(exp(SPKb, ia), exp(IKb, ek), exp(SPKb, ek), ss) in
+  out(c, (exp(g, ek), encap(ss, PQb), senc(msg, k)));
+  phase 1; out(c, ek).
+
+process
+  new ia: exponent; new isa: sskey;
+  new ib: exponent; new isb: sskey;
+  new spk: exponent; new pq: kemsk; new opk: exponent;
+  let pkB = spk_of(isb) in
+  let IKb = exp(g, ib) in
+  out(c, (exp(g, ia), spk_of(isa), IKb, pkB));
+  out(c, (exp(g, spk), sign(spk_msg(exp(g, spk)), isb), kempk(pq), sign(pq_msg(kempk(pq)), isb)));
+  out(c, (exp(g, opk), sign(opk_msg(exp(g, opk)), isb)));
+  ( AliceOPK(ia, pkB, IKb, m_opk)
+  | AliceNoOPK(ia, pkB, IKb, m_noopk)
+  | phase 1; out(c, (ia, isa, ib, isb, spk, opk)) )

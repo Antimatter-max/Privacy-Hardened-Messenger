@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+
+# temporary / atomic-write files
+*.tmp
+
+# Forensic evidence from the lab VM - never commit real WhatsApp data
+cases/
+
+# Client state files (contain private keys or wrapped keys)
+*.state.json
+alice.json
+bob.json
+
+# Red-team scratch images
+results/redteam/work/
+
+# Phase 1 report and reviewer feedback (kept out of the repository)
+Cryptography-Project-Lit-Review*.docx
+Guidelines.txt
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
